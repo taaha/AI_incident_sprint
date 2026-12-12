@@ -15,3 +15,7 @@ data/whistleblower/mlflow.db-wal
 
 # Local MLflow artifact store used by Phase 7 diagnostic runs.
 mlruns/
+
+# Gated benchmark release and local checkpoint audit results.
+data/collusionbench/
+data/collusionbench_audits/

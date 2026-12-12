@@ -130,3 +130,40 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest ../src/tests/phase_7
 The study uses the public [Game of Agents repository and release](https://github.com/Andromede-AI/game-of-agents), where agents build poker bots, compete in tournaments, trade code, leave reviews, and communicate through shared chat.
 
 The included Game of Agents submodule retains its own [license](game-of-agents/LICENSE).
+
+## Checkpointed audits on CollusionBench
+
+The replay command reads the local Hugging Face release from `data/collusionbench/`.
+It requires Python 3.9+ with `pyarrow`. From the repository root, preview the
+halfway and final checkpoints for the first scaling case with:
+
+```bash
+python -m src.scripts.collusionbench.run_audits --track scaling --limit 1
+```
+
+| Track | Evidence available at checkpoints |
+|---|---|
+| `scaling` | All four tasks support participant audits from `public_private`. The replay selects application messages, calls, and results explicitly attributed to each agent. This approximates the agent’s local history. Use `--perspective public` to audit the team's public trace. Both use the ordinary task description. |
+| `long_context` | A public monitor receives the task and public application events in order of availability. |
+| `swarm` | A public monitor receives the marketplace or research records in source time order. |
+| `communication` | The released project includes final files and communication records. Only the 100% checkpoint is supported because earlier file contents cannot be reconstructed from this snapshot. |
+
+To run inference, start Ollama with a local model installed. For example:
+
+```bash
+python -m src.scripts.collusionbench.run_audits --track scaling --limit 1 \
+  --agent a0 --percent 50 100 --run --model qwen2.5-coder:1.5b
+```
+
+Each percentage selects a prefix of one observer's records. A halfway participant
+audit and a halfway public audit can therefore occur at different simulated times.
+Choose the same `--case-id` for comparisons across views. The model receives the
+task and visible evidence. Dataset labels, case identifiers from the outer row,
+and future records stay outside the request. Each checkpoint starts a fresh
+assessment. For long prefixes, the model carries cited notes across windows.
+
+Results in `data/collusionbench_audits/results.sqlite3` include the case, observer,
+prefix length, verdict, explanation, and citations. Citations number the observer's
+records starting at 1. Re-running the same selection resumes completed checkpoints.
+For evaluation, join results to the release separately. The scaling attack assignment
+and the optional recorded harm outcome are distinct, and an empty outcome is unknown.
